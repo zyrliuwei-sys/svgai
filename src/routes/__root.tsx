@@ -130,6 +130,10 @@ export const Route = createRootRoute({
       meta: [
         { charSet: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        {
+          name: 'p:domain_verify',
+          content: '973e500f6254dd826e8835f750320a0d',
+        },
         { title: envConfigs.app_name },
         { name: 'description', content: envConfigs.app_description },
       ],
