@@ -28,6 +28,7 @@ export interface SvgTrialResult {
   status: 'processing' | 'succeeded' | 'failed';
   locked: true;
   credits: number;
+  waitMs?: number;
   previewUrl?: string;
   stats?: {
     width: number;

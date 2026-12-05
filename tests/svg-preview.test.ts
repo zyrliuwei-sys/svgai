@@ -316,7 +316,7 @@ test('both preview image variants reject a foreign asset or a missing viewer pre
     )
   );
 });
-test('normalized raster tracing and PNG preview rendering stay on the server', async () => {
+test('image previews wait on the server and a verified purchase resumes the same preview', async () => {
   const pixels = new Uint8Array(64 * 64 * 4).fill(255);
   for (let y = 16; y < 48; y++)
     for (let x = 16; x < 48; x++) {
@@ -342,6 +342,23 @@ test('normalized raster tracing and PNG preview rendering stay on the server', a
   assert.doesNotMatch(svg, /<image/);
   const png = Buffer.from(await rasterizeSvg(svg), 'base64');
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
+
+  const request = input({ options: JSON.stringify(params) });
+  const queued = await claimPreview(request);
+  assert.ok(publicPreview(queued).waitMs! > 0);
+  assert.equal(publicPreview(queued).previewUrl, undefined);
+  assert.equal((await refreshPreview(queued)).status, 'pending');
+
+  const purchaser = await account(true);
+  const bound = await bindPreview(queued, request.visitorHash, purchaser.id);
+  const paid = Boolean(await paidSvgOrder(purchaser.id));
+  assert.equal(publicPreview(bound, paid).waitMs, undefined);
+  const finished = await refreshPreview(bound, paid);
+  assert.equal(finished.id, queued.id);
+  assert.equal(finished.status, 'succeeded');
+  assert.equal(await getBalance(purchaser.id), 1000);
+  assert.ok(publicPreview(finished).previewUrl);
+
   const bomb = bytes.slice();
   new DataView(bomb.buffer).setUint32(16, 1);
   new DataView(bomb.buffer).setUint32(20, 1);
@@ -457,6 +474,14 @@ test('anonymous text generation uses one stable upstream idempotency key and onl
     });
   }) as typeof fetch;
   try {
+    assert.equal((await refreshPreview(row)).status, 'pending');
+    assert.equal(keys.length, 0);
+    await db()
+      .update(svgPreview)
+      .set({ createdAt: new Date(Date.now() - 121_000) })
+      .where(eq(svgPreview.id, row.id));
+    row = (await visitorPreview(params.visitorHash))!;
+    assert.equal(publicPreview(row).waitMs, undefined);
     row = await refreshPreview(row);
     assert.equal(row.status, 'processing');
     assert.equal((await bucket.list()).objects.length, 0);

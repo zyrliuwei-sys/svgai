@@ -87,10 +87,11 @@ async function GET({ request }: { request: Request }) {
         extraKey: viewer.userId,
       });
     if (userLimited) return userLimited;
+    const paid = Boolean(viewer.paidOrderId);
     const row = viewer.preview
-      ? await refreshPreview(viewer.preview)
+      ? await refreshPreview(viewer.preview, paid)
       : undefined;
-    return respData(row ? publicPreview(row) : null, {
+    return respData(row ? publicPreview(row, paid) : null, {
       headers: responseHeaders,
     });
   } catch (error) {

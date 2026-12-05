@@ -206,6 +206,30 @@
 .svg-submit-area {
   margin-top: 20px;
 }
+.svg-trial-queue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--secondary);
+  font-size: 12px;
+}
+.svg-trial-queue a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.svg-trial-queue a:hover {
+  text-decoration: underline;
+}
 .svg-generate-button {
   width: 100%;
   display: flex;

@@ -92,7 +92,9 @@ async function GET({ request }: { request: Request }) {
             ((!viewer.preview && !viewer.clientUsed) ||
               (viewer.preview?.status === 'failed' &&
                 viewer.preview.attempt < 3)),
-          preview: viewer.preview ? publicPreview(viewer.preview) : null,
+          preview: viewer.preview
+            ? publicPreview(viewer.preview, Boolean(viewer.paidOrderId))
+            : null,
         },
         { headers }
       );

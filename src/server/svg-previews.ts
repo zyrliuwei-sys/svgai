@@ -6,7 +6,11 @@ import {
   SeeApiError,
 } from '@/core/ai/seeapi-generation';
 import { getAuth } from '@/core/auth';
-import { generationCredits, SVG_IMAGE_CREDITS } from '@/config/generation';
+import {
+  generationCredits,
+  SVG_FREE_PREVIEW_WAIT_MS,
+  SVG_IMAGE_CREDITS,
+} from '@/config/generation';
 import { fulfillSvg } from '@/modules/ai-tasks/service';
 import { getAllConfigs } from '@/modules/config/service';
 import { parseSvgInput } from '@/modules/svg-generator/service';
@@ -41,7 +45,16 @@ export async function svgViewer(request: Request) {
   const clientUsed = await clientPreviewUsed(identity.clientHash);
   return { ...identity, userId, preview, paidOrderId, clientUsed };
 }
-export function publicPreview(row: Preview) {
+function previewWaitMs(row: Preview, paid: boolean) {
+  if (paid || row.status !== 'pending') return 0;
+  return Math.max(
+    0,
+    row.createdAt.getTime() + SVG_FREE_PREVIEW_WAIT_MS - Date.now()
+  );
+}
+
+export function publicPreview(row: Preview, paid = false) {
+  const waitMs = previewWaitMs(row, paid);
   return {
     previewId: row.id,
     mode: row.mode,
@@ -53,6 +66,7 @@ export function publicPreview(row: Preview) {
           : 'processing',
     locked: true,
     credits: row.costCredits,
+    ...(waitMs > 0 ? { waitMs } : {}),
     ...(row.status === 'succeeded'
       ? {
           previewUrl: `/api/svg/preview?asset=${encodeURIComponent(row.id)}`,
@@ -84,7 +98,10 @@ export async function renderPreviewAsset(
   return new Uint8Array(Buffer.from(png, 'base64'));
 }
 
-export async function refreshPreview(row: Preview) {
+export async function refreshPreview(row: Preview, paid = false) {
+  // Persist the request immediately and defer work without keeping a Worker open.
+  // Only a paid order verified by the route can bypass the free wait.
+  if (previewWaitMs(row, paid) > 0) return row;
   if (['succeeded', 'failed'].includes(row.status)) {
     await archivePreviewFiles(row);
     return row;

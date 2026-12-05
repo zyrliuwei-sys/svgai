@@ -82,6 +82,7 @@ export function SvgGenerator({
   const [expanded, setExpanded] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [trialPreview, setTrialPreview] = useState<SvgTrialResult | null>(null);
+  const [trialWaitSeconds, setTrialWaitSeconds] = useState(0);
   const [exportBusy, setExportBusy] = useState(false);
   const trialResumed = useRef(false);
   const paymentResumed = useRef(false);
@@ -154,6 +155,19 @@ export function SvgGenerator({
   });
   const canEditImage = availability.data?.paid && availability.data.imageEdit;
   const useImageEdit = canEditImage && imageMethod === 'ai';
+  const trialQueued = !availability.data?.paid && Boolean(trialPreview?.waitMs);
+
+  useEffect(() => {
+    if (!trialQueued || !trialPreview?.waitMs) return;
+    const deadline = Date.now() + trialPreview.waitMs;
+    const update = () =>
+      setTrialWaitSeconds(
+        Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      );
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [trialQueued, trialPreview]);
 
   async function finishImageResult(result: SvgGenerationResult, owner: string) {
     const storageKey = `svgai-image-task-${owner}`;
@@ -242,12 +256,15 @@ export function SvgGenerator({
           );
         }
         setTrialPreview(result);
-        const started = Date.now();
-        while (
-          result.status === 'processing' &&
-          Date.now() - started < 300_000
-        ) {
-          await new Promise((resolve) => setTimeout(resolve, 3000));
+        const deadline = Date.now() + (result.waitMs ?? 0) + 300_000;
+        const paymentReturn = new URLSearchParams(window.location.search).has(
+          'resumePreview'
+        );
+        while (result.status === 'processing' && Date.now() < deadline) {
+          const pollDelay = paymentReturn
+            ? 3000
+            : Math.max(3000, Math.min(result.waitMs ?? 0, 10_000));
+          await new Promise((resolve) => setTimeout(resolve, pollDelay));
           try {
             result = await apiGet<SvgTrialResult>('/api/svg/preview');
             setTrialPreview(result);
@@ -1170,27 +1187,31 @@ export function SvgGenerator({
                 <Sparkles size={16} />
               )}
               <span>
-                {generate.isPending
-                  ? copy.generating
-                  : trialPreview?.status === 'processing'
-                    ? copy.resume_generation
-                    : !availability.data?.paid
-                      ? availability.data?.canPreview !== false
-                        ? copy.trial_generate
-                        : copy.trial_continue
-                      : mode === 'text'
-                        ? pendingTask
-                          ? copy.resume_generation
-                          : copy.generate
-                        : pendingImageTask
-                          ? copy.resume_generation
-                          : copy.vectorize}
+                {trialQueued
+                  ? copy.trial_queue_label
+                  : generate.isPending
+                    ? copy.generating
+                    : trialPreview?.status === 'processing'
+                      ? copy.resume_generation
+                      : !availability.data?.paid
+                        ? availability.data?.canPreview !== false
+                          ? copy.trial_generate
+                          : copy.trial_continue
+                        : mode === 'text'
+                          ? pendingTask
+                            ? copy.resume_generation
+                            : copy.generate
+                          : pendingImageTask
+                            ? copy.resume_generation
+                            : copy.vectorize}
               </span>
               {!generate.isPending && <ArrowRight size={16} />}
             </button>
             <p className="svg-input-note">
               {!availability.data?.paid ? (
-                availability.data?.canPreview === false ? (
+                trialPreview?.status === 'processing' ? (
+                  copy.trial_processing_note
+                ) : availability.data?.canPreview === false ? (
                   copy.trial_used_note
                 ) : (
                   copy.trial_free_note
@@ -1217,6 +1238,20 @@ export function SvgGenerator({
                 </>
               )}
             </p>
+            {trialQueued && trialPreview && (
+              <div className="svg-trial-queue">
+                <span className="svgai-mono">
+                  {Math.floor(trialWaitSeconds / 60)}:
+                  {String(trialWaitSeconds % 60).padStart(2, '0')}
+                </span>
+                <Link
+                  href={`/pricing?preview=${encodeURIComponent(trialPreview.previewId)}#pricing`}
+                >
+                  {copy.trial_fast_lane}
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            )}
           </div>
           {availability.data?.paid && (
             <div className="svg-credit-balance">

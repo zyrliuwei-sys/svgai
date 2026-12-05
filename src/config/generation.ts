@@ -5,6 +5,7 @@ export const SVG_PROVIDER_PRECHARGE = 20;
 export const SVG_RESERVED_CREDITS =
   SVG_PROVIDER_PRECHARGE * SVG_CREDIT_MULTIPLIER;
 export const SVG_IMAGE_CREDITS = 160;
+export const SVG_FREE_PREVIEW_WAIT_MS = 120_000;
 
 /** Provider precision is 0.001 credits. Work in thousandths to avoid float overcharges. */
 export function generationCredits(providerCredits: number): number {
