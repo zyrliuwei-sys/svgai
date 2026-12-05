@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "VectorMint — AI SVG Generator",
+  "version": "1.0.0",
+  "description": "Draft a prompt or select an image, then make an editable SVG in VectorMint.",
+  "homepage_url": "https://aisvg-generator.com/",
+  "icons": {
+    "48": "assets/mark.svg",
+    "96": "assets/mark.svg"
+  },
+  "action": {
+    "default_title": "VectorMint",
+    "default_popup": "panel.html",
+    "default_icon": "assets/mark.svg"
+  },
+  "permissions": ["menus", "storage"],
+  "host_permissions": ["https://aisvg-generator.com/*"],
+  "background": {
+    "scripts": ["protocol.js", "background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://aisvg-generator.com/text-to-svg*",
+        "https://aisvg-generator.com/image-to-svg*"
+      ],
+      "js": ["protocol.js", "handoff.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox@aisvg-generator.com",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
