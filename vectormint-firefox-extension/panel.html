@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VectorMint for Firefox</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script src="protocol.js" defer></script>
+    <script src="panel.js" defer></script>
+  </head>
+  <body>
+    <main class="panel">
+      <header class="brand">
+        <img src="assets/mark.svg" width="36" height="36" alt="" />
+        <span>VectorMint</span>
+        <a
+          href="https://aisvg-generator.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Website <span aria-hidden="true">↗</span></a
+        >
+      </header>
+
+      <div class="intro">
+        <h1>Make an SVG.</h1>
+        <p>Start with a description or an image.</p>
+      </div>
+
+      <div class="modes" role="tablist" aria-label="SVG input">
+        <button
+          id="text-tab"
+          role="tab"
+          type="button"
+          aria-selected="true"
+          aria-controls="text-panel"
+        >
+          Text to SVG
+        </button>
+        <button
+          id="image-tab"
+          role="tab"
+          type="button"
+          aria-selected="false"
+          aria-controls="image-panel"
+          tabindex="-1"
+        >
+          Image to SVG
+        </button>
+      </div>
+
+      <form>
+        <section id="text-panel" role="tabpanel" aria-labelledby="text-tab">
+          <label for="prompt">Describe the artwork</label>
+          <textarea
+            id="prompt"
+            rows="4"
+            maxlength="1600"
+            placeholder="A cobalt compass with clean lines and a transparent background"
+          ></textarea>
+          <div class="text-tools">
+            <button id="example" type="button">Use example</button>
+            <output id="count" for="prompt">0 / 1600</output>
+          </div>
+        </section>
+
+        <section
+          id="image-panel"
+          role="tabpanel"
+          aria-labelledby="image-tab"
+          hidden
+        >
+          <label for="image">Choose an image</label>
+          <div id="drop" class="drop">
+            <label class="drop-target" for="image">
+              <img id="thumbnail" alt="" width="64" height="64" hidden />
+              <svg
+                id="drop-icon"
+                width="27"
+                height="27"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 16V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8"
+                />
+                <path d="m3 14 5 5m0-5-5 5m7-6 3-3 6 6" />
+                <circle cx="8.5" cy="8.5" r="1" />
+              </svg>
+              <strong id="file-label">Choose, drop, or paste an image</strong>
+              <span id="file-hint">PNG, JPG or WebP · up to 10 MB</span>
+            </label>
+            <input
+              id="image"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+            />
+          </div>
+          <button id="remove" class="remove" type="button" hidden>
+            Remove image
+          </button>
+        </section>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button class="continue" id="continue" type="submit">
+          <span>Continue to generator</span><span aria-hidden="true">→</span>
+        </button>
+        <p class="note">Review your draft in VectorMint before generating.</p>
+      </form>
+
+      <nav class="links" aria-label="VectorMint links">
+        <a
+          href="https://aisvg-generator.com/examples"
+          target="_blank"
+          rel="noopener noreferrer"
+          >SVG examples</a
+        >
+        <a
+          href="https://aisvg-generator.com/pricing"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Pricing</a
+        >
+      </nav>
+    </main>
+  </body>
+</html>

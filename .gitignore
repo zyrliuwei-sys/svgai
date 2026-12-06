@@ -25,6 +25,9 @@ wrangler.jsonc
 # claude code local state
 .claude/scheduled_tasks.lock
 
+# firefox extension build output
+/extensions/dist/
+
 # production
 /build
 
