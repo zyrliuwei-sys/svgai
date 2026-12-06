@@ -1,12 +1,16 @@
 import { useId, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
 import { m } from '@/paraglide/messages.js';
+import { splitLastWord } from '@/components/ink';
 import type { BlogPost } from '@/content/posts';
 
 import '@/styles/svg-guides.css';
 
+const number = (index: number) => String(index + 1).padStart(2, '0');
+
+/** A fanned deck previewing the selected guide, beside a numbered list. Drawn for an ink background. */
 export function GuideShelf({
   guides,
   headingLevel,
@@ -18,8 +22,11 @@ export function GuideShelf({
   const [showExample, setShowExample] = useState(false);
   const preview = useRef<HTMLElement>(null);
   const previewId = useId();
-  const active =
-    guides.find((guide) => guide.slug === selectedSlug) ?? guides[0];
+  const activeIndex = Math.max(
+    0,
+    guides.findIndex((guide) => guide.slug === selectedSlug)
+  );
+  const active = guides[activeIndex];
   if (!active) return null;
 
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
@@ -29,92 +36,100 @@ export function GuideShelf({
   const example = active.guideExample;
   const showCoverAndExample = Boolean(cover && example);
   const image = (showExample ? example : cover) ?? cover ?? example;
+  const behind = [1, 2]
+    .map((step) => guides[(activeIndex + step) % guides.length])
+    .filter((guide) => guide && guide.slug !== active.slug && guide.image);
+
+  function select(slug: string) {
+    setSelectedSlug(slug);
+    setShowExample(false);
+  }
 
   return (
-    <div className="guide-shelf">
-      <figure className="guide-preview" id={previewId} ref={preview}>
-        <div className="guide-preview-art">
-          {image ? (
-            <img key={image.src} {...image} loading="lazy" decoding="async" />
-          ) : (
-            <p>{active.title}</p>
-          )}
-        </div>
-        <figcaption className="guide-preview-toolbar">
-          {showCoverAndExample && (
-            <div
-              className="guide-preview-switch"
-              role="group"
-              aria-label={m['guides.preview_label']()}
-            >
-              <button
-                type="button"
-                aria-pressed={!showExample}
-                onClick={() => setShowExample(false)}
-              >
-                {m['guides.preview_cover']()}
-              </button>
-              <button
-                type="button"
-                aria-pressed={showExample}
-                onClick={() => setShowExample(true)}
-              >
-                {m['guides.preview_example']()}
-              </button>
-            </div>
-          )}
-          <Link
-            className="guide-preview-read"
-            href={`/blog/${active.slug}`}
-            aria-label={m['guides.read_named_guide']({ title: active.title })}
+    <div className="vm-shelf">
+      <figure className="vm-deck" id={previewId} ref={preview}>
+        {behind.map((guide, index) => (
+          <div
+            key={guide.slug}
+            className={`vm-deck-back vm-deck-back--${index + 1}`}
+            aria-hidden="true"
           >
-            {m['guides.read_guide']()}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
-        </figcaption>
+            <img src={guide.image} alt="" loading="lazy" decoding="async" />
+          </div>
+        ))}
+        <div className="vm-deck-card">
+          <div className="vm-deck-art">
+            {image ? (
+              <img key={image.src} {...image} loading="lazy" decoding="async" />
+            ) : (
+              <p>{active.title}</p>
+            )}
+            {showCoverAndExample && (
+              <div
+                className="vm-deck-switch"
+                role="group"
+                aria-label={m['guides.preview_label']()}
+              >
+                <button
+                  type="button"
+                  aria-pressed={!showExample}
+                  onClick={() => setShowExample(false)}
+                >
+                  {m['guides.preview_cover']()}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showExample}
+                  onClick={() => setShowExample(true)}
+                >
+                  {m['guides.preview_example']()}
+                </button>
+              </div>
+            )}
+          </div>
+          <figcaption className="vm-deck-foot">
+            <p>{active.title}</p>
+            <Link
+              className="ink-button"
+              href={`/blog/${active.slug}`}
+              aria-label={m['guides.read_named_guide']({ title: active.title })}
+            >
+              {m['guides.read_guide']()}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </figcaption>
+        </div>
+        <span className="vm-deck-stamp" aria-hidden="true">
+          {number(activeIndex)}
+        </span>
       </figure>
-      <ul className="guide-shelf-list">
-        {guides.map((guide) => (
+      <ul className="vm-shelf-list">
+        {guides.map((guide, index) => (
           <li
             key={guide.slug}
             data-selected={guide.slug === active.slug}
             onPointerEnter={(event) => {
-              if (event.pointerType === 'mouse') setSelectedSlug(guide.slug);
+              if (event.pointerType === 'mouse') select(guide.slug);
             }}
           >
             <button
               type="button"
-              className="guide-shelf-thumbnail"
+              className="vm-shelf-number"
               aria-label={m['guides.preview_action']({ title: guide.title })}
               aria-controls={previewId}
               aria-pressed={guide.slug === active.slug}
               onClick={() => {
-                setSelectedSlug(guide.slug);
+                select(guide.slug);
                 if (!window.matchMedia('(min-width: 56rem)').matches) {
                   preview.current?.scrollIntoView({ block: 'start' });
                 }
               }}
             >
-              {guide.image && (
-                <img
-                  src={guide.image}
-                  alt=""
-                  width={80}
-                  height={54}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-              <span className="guide-shelf-thumbnail-caption">
-                <Eye size={14} aria-hidden="true" />
-              </span>
+              {number(index)}
             </button>
-            <Link className="guide-shelf-link" href={`/blog/${guide.slug}`}>
-              <div className="guide-shelf-copy">
-                <Heading>{guide.title}</Heading>
-                <p>{guide.description}</p>
-              </div>
-              <ArrowUpRight size={17} aria-hidden="true" />
+            <Link className="vm-shelf-link" href={`/blog/${guide.slug}`}>
+              <Heading>{guide.title}</Heading>
+              <p>{guide.description}</p>
             </Link>
           </li>
         ))}
@@ -125,27 +140,30 @@ export function GuideShelf({
 
 export function Guides({ guides }: { guides: BlogPost[] }) {
   if (!guides.length) return null;
+  const [titleStart, titleEnd] = splitLastWord(m['guides.title']());
 
   return (
     <section
       id="guides"
       aria-labelledby="home-guides-title"
-      className="svgai-container border-border scroll-mt-24 border-t py-12 md:py-16"
+      className="ink vm-guides scroll-mt-24"
     >
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div className="svgai-section-intro">
-          <h2 id="home-guides-title">{m['guides.title']()}</h2>
-          <p>{m['guides.description']()}</p>
+      <div className="ink-inner">
+        <div className="vm-guides-header">
+          <div>
+            <h2 id="home-guides-title" className="ink-title">
+              {titleStart}
+              <span className="ink-outline">{titleEnd}</span>
+            </h2>
+            <p className="ink-mono">{m['guides.description']()}</p>
+          </div>
+          <Link href="/guides" className="ink-link-dashed">
+            {m['guides.view_all']()}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
-        <Link
-          href="/guides"
-          className="text-primary inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
-        >
-          {m['guides.view_all']()}
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        <GuideShelf guides={guides} headingLevel={3} />
       </div>
-      <GuideShelf guides={guides} headingLevel={3} />
     </section>
   );
 }

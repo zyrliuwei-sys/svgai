@@ -32,7 +32,9 @@ function GuidesPage() {
           <p>{m['guides.description']()}</p>
         </div>
         <div className="svgai-container pb-16 md:pb-24">
-          <GuideShelf guides={guides} headingLevel={2} />
+          <div className="ink vm-guides-panel">
+            <GuideShelf guides={guides} headingLevel={2} />
+          </div>
         </div>
       </main>
       <Footer />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -7,6 +7,8 @@ import {
   Sparkles,
   Wallet,
 } from 'lucide-react';
+
+import { splitLastWord } from '@/components/ink';
 
 export interface SvgPricingPlan {
   id: string;
@@ -39,6 +41,8 @@ export interface SvgPricingCopy {
   billingTitle: string;
   billingDescription: string;
   reserve: string;
+  /** Credits reserved per AI generation, drawn large in the credits gauge. */
+  reservedCredits: number;
   refund: string;
   processing: string;
   faqTitle: string;
@@ -157,36 +161,100 @@ export function SvgPricing({
       <p className="svg-pricing-footnote">
         {copy.perCredit} · {copy.billingNote}
       </p>
-      <div className="svg-pricing-billing">
-        <div>
-          <span className="svg-pricing-eyebrow">{copy.billingTitle}</span>
-          <Subheading>{copy.billingDescription}</Subheading>
+      <CreditsPanel copy={copy} Subheading={Subheading} />
+    </section>
+  );
+}
+
+/** "How credits work" and the pricing questions, on an ink panel. */
+function CreditsPanel({
+  copy,
+  Subheading,
+}: {
+  copy: SvgPricingCopy;
+  Subheading: 'h2' | 'h3';
+}) {
+  const [open, setOpen] = useState(0);
+  const answerId = useId();
+  const [descStart, descEnd] = splitLastWord(copy.billingDescription, 4);
+  const [faqStart, faqEnd] = splitLastWord(copy.faqTitle, 2);
+  return (
+    <div className="ink vm-credits">
+      <div className="vm-credits-top">
+        <div className="vm-credits-head">
+          <span className="ink-tag">{copy.billingTitle}</span>
+          <Subheading className="ink-title">
+            {descStart}
+            <span className="vm-credits-lime">{descEnd}</span>
+          </Subheading>
         </div>
-        <div>
-          <p>
-            <Wallet size={18} />
+        <div className="vm-credits-gauge">
+          <svg viewBox="0 0 520 520" aria-hidden="true">
+            <circle cx="260" cy="260" r="210" className="vm-gauge-track" />
+            <circle
+              cx="260"
+              cy="260"
+              r="210"
+              className="vm-gauge-used"
+              transform="rotate(-90 260 260)"
+            />
+            <circle
+              cx="260"
+              cy="260"
+              r="210"
+              className="vm-gauge-back"
+              transform="rotate(-90 260 260)"
+            />
+            <circle cx="260" cy="260" r="246" className="vm-gauge-orbit" />
+          </svg>
+          <span className="vm-gauge-number" aria-hidden="true">
+            {copy.reservedCredits}
+          </span>
+          <p className="vm-credits-note vm-credits-note--reserve">
+            <Wallet size={24} aria-hidden="true" />
             {copy.reserve}
           </p>
-          <p>
-            <RefreshCw size={18} />
+          <p className="vm-credits-note vm-credits-note--refund">
+            <RefreshCw size={24} aria-hidden="true" />
             {copy.refund}
           </p>
         </div>
       </div>
-      <div className="svg-pricing-faq">
-        <Subheading>{copy.faqTitle}</Subheading>
-        <div>
-          {copy.faqs.map((faq) => (
-            <details key={faq.question}>
-              <summary>
-                {faq.question}
-                <span>+</span>
-              </summary>
-              <p>{faq.answer}</p>
-            </details>
+      <div className="vm-credits-faq">
+        <Subheading className="ink-title">
+          {faqStart}
+          <span className="ink-outline">{faqEnd}</span>
+        </Subheading>
+        <div className="vm-credits-questions">
+          {copy.faqs.map((faq, index) => (
+            <button
+              key={faq.question}
+              type="button"
+              className="vm-credits-tab"
+              aria-expanded={open === index}
+              aria-controls={`${answerId}-${index}`}
+              onClick={() => setOpen(index)}
+            >
+              <span aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{faq.question}</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
           ))}
+          <div className="vm-credits-answer" aria-live="polite">
+            {copy.faqs.map((faq, index) => (
+              <p
+                key={faq.question}
+                id={`${answerId}-${index}`}
+                data-open={open === index}
+              >
+                {faq.answer}
+              </p>
+            ))}
+          </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

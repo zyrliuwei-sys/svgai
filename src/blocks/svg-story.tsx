@@ -11,6 +11,9 @@ import { Link } from '@/core/i18n/navigation';
 import { m } from '@/paraglide/messages.js';
 import { CurveStudy } from '@/components/curve-study';
 
+import '@/styles/ink.css';
+import '@/styles/ink-sections.css';
+
 export function SvgIntroduction() {
   return (
     <section className="svgai-container svg-story-intro">
@@ -125,19 +128,38 @@ export function SvgCraft() {
 
 export function SvgClosing() {
   return (
-    <section className="svgai-container svg-closing">
-      <div>
-        <h2>{m['svgai.seo.cta_title']()}</h2>
-        <p>
-          {m['svgai.seo.cta_text']()} {m['svgai.seo.pricing_context']()}{' '}
-          <Link href="/pricing">{m['svgai.seo.pricing_link']()}</Link>{' '}
-          {m['svgai.seo.pricing_context_end']()}
-        </p>
+    <section className="ink vm-closing">
+      <div className="ink-inner vm-closing-inner">
+        <div className="vm-closing-frame">
+          <span className="vm-closing-box" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <div className="vm-closing-blob">
+            <h2>{m['svgai.seo.cta_title']()}</h2>
+            <p>
+              {m['svgai.seo.cta_text']()} {m['svgai.seo.pricing_context']()}{' '}
+              <Link href="/pricing">{m['svgai.seo.pricing_link']()}</Link>{' '}
+              {m['svgai.seo.pricing_context_end']()}
+            </p>
+            <Link href="/#generator" className="vm-closing-cta">
+              {m['svgai.seo.cta_action']()}
+              <ArrowRight size={20} strokeWidth={2.2} />
+            </Link>
+          </div>
+        </div>
+        <svg
+          className="vm-closing-cursor"
+          width="56"
+          height="56"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M4 3l14 6.5-6 1.8-1.8 6L4 3z" />
+        </svg>
       </div>
-      <Link href="/#generator" className="svg-brand-button">
-        {m['svgai.seo.cta_action']()}
-        <ArrowRight size={18} />
-      </Link>
     </section>
   );
 }

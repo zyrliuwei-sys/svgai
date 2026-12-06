@@ -1,9 +1,13 @@
 import type { SvgGeneratorCopy, SvgMode } from '@/types/svg-generator';
 import { Sparkles } from 'lucide-react';
 
+import { outlineSvg, svgToDataUrl } from '@/lib/svg-vectorizer';
 import { m } from '@/paraglide/messages.js';
 import { getSvgSamples } from '@/blocks/svg-sample-content';
+import { InkSelection, splitLastWord } from '@/components/ink';
 import { SvgGenerator } from '@/components/svg-generator';
+
+import '@/styles/ink-sections.css';
 
 export function Hero({
   mode = 'text',
@@ -114,55 +118,101 @@ export function Hero({
     close_preview: m['svgai.generator.close_preview'](),
     expanded_description: m['svgai.generator.expanded_description'](),
   };
+  const titleStart =
+    page === 'home'
+      ? m['svgai.hero.title_start']()
+      : page === 'text'
+        ? m['svgai.inner.text.heading']()
+        : m['svgai.inner.image.heading']();
+  const [emphasisStart, emphasisEnd] = splitLastWord(
+    page === 'home'
+      ? m['svgai.hero.title_end']()
+      : page === 'text'
+        ? m['svgai.inner.text.emphasis']()
+        : m['svgai.inner.image.emphasis']()
+  );
+  const sticker = (id: string, outline = false) => {
+    const sample = samples.find((item) => item.id === id);
+    if (!sample) return undefined;
+    return svgToDataUrl(outline ? outlineSvg(sample.svg) : sample.svg);
+  };
+  const stickers = [
+    { id: 'botanical', className: 'vm-sticker--botanical' },
+    { id: 'orbit', className: 'vm-sticker--orbit', outline: true },
+    { id: 'fox', className: 'vm-sticker--fox' },
+    { id: 'pixel', className: 'vm-sticker--pixel' },
+  ];
+  const frame = sticker('coffee', true);
+
   return (
-    <section id="generator" className="svg-hero svgai-container">
-      <div className="svg-hero-intro">
-        <div className="svg-hero-kicker">
-          <Sparkles size={12} strokeWidth={1.6} />
-          {m['svgai.hero.eyebrow']()}
-        </div>
-        <h1 className="svgai-display">
-          {page === 'home'
-            ? m['svgai.hero.title_start']()
-            : page === 'text'
-              ? m['svgai.inner.text.heading']()
-              : m['svgai.inner.image.heading']()}{' '}
-          <em>
-            {page === 'home'
-              ? m['svgai.hero.title_end']()
-              : page === 'text'
-                ? m['svgai.inner.text.emphasis']()
-                : m['svgai.inner.image.emphasis']()}
-          </em>
-        </h1>
-        <p>
-          {page === 'home'
-            ? m['svgai.hero.subtitle']()
-            : page === 'text'
-              ? m['svgai.inner.text.subtitle']()
-              : m['svgai.inner.image.subtitle']()}
-        </p>
+    <section id="generator" className="ink vm-hero">
+      <div className="vm-hero-orbits" aria-hidden="true" />
+      <div className="vm-hero-stickers" aria-hidden="true">
+        {stickers.map((item) => {
+          const src = sticker(item.id, item.outline);
+          return src ? (
+            <div key={item.id} className={`vm-sticker ${item.className}`}>
+              <img src={src} alt="" />
+            </div>
+          ) : null;
+        })}
+        {frame && (
+          <div className="vm-sticker vm-sticker--frame">
+            <i />
+            <i />
+            <i />
+            <i />
+            <img src={frame} alt="" />
+          </div>
+        )}
       </div>
-      <SvgGenerator
-        comparisonCopy={{
-          color: m['svgai.gallery.color'](),
-          outline: m['svgai.gallery.outline'](),
-          hint: m['svgai.compare.hint'](),
-          label: (title) => m['svgai.compare.label']({ title }),
-          valueText: (percent) =>
-            m['svgai.compare.value']({
-              color: percent,
-              outline: 100 - percent,
-            }),
-        }}
-        key={mode}
-        copy={copy}
-        samples={samples}
-        initialMode={mode}
-        formatTrialCredits={(credits) =>
-          m['svgai.trial.paywall_credits']({ credits })
-        }
-      />
+      <div className="ink-inner">
+        <div className="vm-hero-intro">
+          <div className="ink-tag vm-hero-kicker">
+            <span>
+              <Sparkles size={12} strokeWidth={2.4} />
+            </span>
+            {m['svgai.hero.eyebrow']()}
+          </div>
+          <h1 className="ink-title">
+            <span className="vm-hero-line">{titleStart}</span>{' '}
+            <span className="vm-hero-line">
+              <span className="vm-hero-lime">{emphasisStart}</span>
+              <InkSelection>
+                <span className="vm-hero-outline">{emphasisEnd}</span>
+              </InkSelection>
+            </span>
+          </h1>
+          <p>
+            {page === 'home'
+              ? m['svgai.hero.subtitle']()
+              : page === 'text'
+                ? m['svgai.inner.text.subtitle']()
+                : m['svgai.inner.image.subtitle']()}
+            <span className="vm-hero-caret" aria-hidden="true" />
+          </p>
+        </div>
+        <SvgGenerator
+          comparisonCopy={{
+            color: m['svgai.gallery.color'](),
+            outline: m['svgai.gallery.outline'](),
+            hint: m['svgai.compare.hint'](),
+            label: (title) => m['svgai.compare.label']({ title }),
+            valueText: (percent) =>
+              m['svgai.compare.value']({
+                color: percent,
+                outline: 100 - percent,
+              }),
+          }}
+          key={mode}
+          copy={copy}
+          samples={samples}
+          initialMode={mode}
+          formatTrialCredits={(credits) =>
+            m['svgai.trial.paywall_credits']({ credits })
+          }
+        />
+      </div>
     </section>
   );
 }

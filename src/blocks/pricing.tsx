@@ -186,6 +186,7 @@ export function Pricing({ headingLevel = 1 }: { headingLevel?: 1 | 2 } = {}) {
             credits: SVG_RESERVED_CREDITS,
           }),
           refund: m['svgai.pricing.refund'](),
+          reservedCredits: SVG_RESERVED_CREDITS,
           features: [
             m['svgai.pricing.feature_generation'](),
             m['svgai.pricing.feature_export'](),
