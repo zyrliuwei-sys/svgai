@@ -13,7 +13,7 @@
   font-weight: 800;
   line-height: 0.8;
   letter-spacing: -0.08em;
-  -webkit-text-stroke: 2px #1c2547;
+  -webkit-text-stroke: 2px var(--ink-line);
   pointer-events: none;
   user-select: none;
 }
@@ -51,7 +51,7 @@
   font-size: 12px;
 }
 .vm-gallery-hint svg {
-  color: var(--ink-lime);
+  color: var(--ink-cobalt);
 }
 
 .vm-gallery-marquee {
@@ -60,7 +60,7 @@
   overflow: hidden;
   background: var(--ink-lime);
   color: var(--ink);
-  box-shadow: 0 20px 40px rgb(0 0 0 / 0.4);
+  box-shadow: 0 14px 30px rgb(10 13 26 / 0.1);
 }
 .vm-gallery-track {
   display: flex;
@@ -98,7 +98,9 @@
   background-color: var(--ground);
   background-image: radial-gradient(rgb(10 13 26 / 0.12) 1px, transparent 1px);
   background-size: 18px 18px;
-  box-shadow: 0 30px 60px rgb(0 0 0 / 0.45);
+  box-shadow:
+    0 0 0 1px rgb(10 13 26 / 0.08),
+    0 20px 44px rgb(10 13 26 / 0.12);
   transition:
     transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.35),
     box-shadow 0.3s;
@@ -119,8 +121,8 @@
   z-index: 1;
   transform: scale(1.03);
   box-shadow:
-    0 0 0 3px var(--ink-lime),
-    0 40px 80px rgb(0 0 0 / 0.6);
+    0 0 0 3px var(--ink-cobalt),
+    0 28px 60px rgb(10 13 26 / 0.18);
 }
 .vm-shot-compare {
   position: absolute;
@@ -138,18 +140,18 @@
   padding: 15% 10% 23%;
 }
 .vm-shot .svg-comparison-layer:not(.svg-comparison-color) {
-  background-color: #0f1430;
-  background-image: radial-gradient(#26305a 1px, transparent 1px);
+  background-color: #fff;
+  background-image: radial-gradient(var(--ink-dot) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 .vm-shot .svg-comparison .svg-comparison-outline {
-  filter: brightness(0) invert(1);
+  filter: brightness(0);
 }
 .vm-shot .svg-comparison-label {
   display: none;
 }
 .vm-shot .svg-comparison-divider {
-  background: var(--ink-lime);
+  background: var(--ink-cobalt);
 }
 .vm-shot .svg-comparison-handle {
   border: 0;
@@ -168,9 +170,11 @@
   height: 40px;
   margin-left: -20px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--ink-lime);
-  box-shadow: 0 0 0 3px var(--ground);
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px rgb(10 13 26 / 0.12),
+    0 4px 10px rgb(10 13 26 / 0.1);
   font: 500 12px var(--font-mono);
   letter-spacing: 0.04em;
   pointer-events: none;
@@ -203,8 +207,8 @@
   text-transform: uppercase;
 }
 .vm-shot-chips > span + span {
-  background: var(--ink);
-  color: var(--ink-lime);
+  background: var(--ink-lime);
+  color: var(--ink);
 }
 .vm-shot-caption {
   position: absolute;
@@ -218,8 +222,9 @@
   padding: 8px 8px 8px 16px;
   border: 0;
   border-radius: 999px;
-  background: rgb(10 13 26 / 0.92);
-  color: #fff;
+  background: rgb(255 255 255 / 0.94);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgb(10 13 26 / 0.12);
   text-align: left;
   cursor: pointer;
 }
@@ -257,6 +262,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--ink-cobalt);
+  color: #fff;
   transition:
     background 0.2s,
     color 0.2s,

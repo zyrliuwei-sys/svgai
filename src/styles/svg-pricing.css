@@ -297,6 +297,7 @@
   max-width: 1240px;
   margin: 0 auto;
   padding: 80px clamp(24px, 5vw, 72px) 88px;
+  border: 1px solid var(--ink-line);
   border-radius: 40px;
   text-align: left;
 }
@@ -323,7 +324,7 @@
   line-height: 0.95;
 }
 .vm-credits-lime {
-  color: var(--ink-lime);
+  color: var(--ink-cobalt);
 }
 .vm-credits-gauge {
   position: relative;
@@ -352,7 +353,7 @@
   stroke-dasharray: 990 1320;
 }
 .vm-gauge-back {
-  stroke: var(--ink-lime);
+  stroke: #b8e000;
   stroke-dasharray: 120 1320;
   stroke-dashoffset: -1040;
 }
@@ -380,7 +381,7 @@
   font-weight: 800;
   line-height: 0.8;
   letter-spacing: -0.06em;
-  -webkit-text-stroke: 2px var(--ink-lime);
+  -webkit-text-stroke: 2px var(--ink-cobalt);
 }
 .vm-credits-note {
   position: absolute;
@@ -390,7 +391,7 @@
   max-width: 250px;
   margin: 0;
   padding: 20px;
-  box-shadow: 0 24px 50px rgb(0 0 0 / 0.45);
+  box-shadow: 0 20px 44px rgb(10 13 26 / 0.14);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -419,7 +420,7 @@
   font-size: clamp(44px, 6vw, 84px);
 }
 .vm-credits-faq .ink-outline {
-  -webkit-text-stroke-color: #fff;
+  -webkit-text-stroke-color: var(--ink-fg);
 }
 .vm-credits-questions {
   display: flex;
@@ -438,7 +439,7 @@
   border: 1.5px solid var(--ink-line);
   border-radius: 999px;
   background: var(--ink-panel);
-  color: #fff;
+  color: var(--ink-fg);
   font: 600 17px var(--font-sans);
   text-align: left;
   cursor: pointer;
@@ -473,6 +474,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--ink-cobalt);
+  color: #fff;
   font: 500 12px var(--font-mono);
 }
 .vm-credits-tab > span:nth-child(2) {
@@ -482,7 +484,7 @@
   border-color: var(--ink-lime);
   background: var(--ink-lime);
   color: var(--ink);
-  box-shadow: 0 0 0 6px rgb(215 255 61 / 0.14);
+  box-shadow: 0 0 0 6px rgb(215 255 61 / 0.3);
 }
 .vm-credits-tab[aria-expanded='true'] > span:first-child {
   background: var(--ink);
@@ -493,9 +495,10 @@
   margin-top: 18px;
   padding: 32px 36px;
   border-radius: 36px 36px 36px 8px;
+  border: 1px solid var(--ink-line);
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 30px 60px rgb(0 0 0 / 0.45);
+  box-shadow: 0 24px 50px rgb(10 13 26 / 0.1);
 }
 .vm-credits-answer::before {
   content: '';

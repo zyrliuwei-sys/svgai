@@ -1,31 +1,33 @@
-/* "Ink" sections: dark drafting-board bands with cobalt, lime and outlined display type.
-   The palette is fixed so the bands read the same in light and dark themes. */
+/* "Ink" sections: drafting-board bands on the page background, with cobalt, lime and
+   outlined display type. --ink stays a dark ink for text on lime and hard shadows. */
 .ink {
   --ink: #0a0d1a;
-  --ink-panel: #121833;
-  --ink-line: #2a3354;
-  --ink-dot: #1f2742;
+  --ink-bg: var(--background);
+  --ink-fg: var(--foreground);
+  --ink-panel: var(--card);
+  --ink-line: var(--border);
+  --ink-dot: oklch(0.86 0.018 264);
   --ink-cobalt: #3b5bff;
   --ink-lime: #d7ff3d;
-  --ink-muted: #a9b0c6;
+  --ink-muted: var(--muted-foreground);
   --ink-display: var(--font-display);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: var(--ink);
+  background-color: var(--ink-bg);
   background-image: radial-gradient(var(--ink-dot) 1px, transparent 1px);
   background-size: 28px 28px;
-  color: #fff;
+  color: var(--ink-fg);
   font-family: var(--font-sans);
 }
 .ink a {
-  color: var(--ink-lime);
+  color: var(--ink-cobalt);
 }
 .ink a:hover {
-  color: #fff;
+  color: var(--ink-fg);
 }
 .ink :focus-visible {
-  outline: 2px solid var(--ink-lime);
+  outline: 2px solid var(--ink-cobalt);
   outline-offset: 3px;
 }
 .ink-inner {
@@ -43,7 +45,7 @@
 }
 .ink-outline {
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--ink-lime);
+  -webkit-text-stroke: 1.5px var(--ink-cobalt);
 }
 .ink-mono {
   margin: 0;
@@ -61,7 +63,7 @@
   border: 1px solid var(--ink-line);
   border-radius: 999px;
   background: var(--ink-panel);
-  color: var(--ink-lime);
+  color: var(--ink-cobalt);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.14em;
@@ -87,7 +89,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #fff;
+  color: var(--ink-fg);
   font: 600 14px var(--font-sans);
   cursor: pointer;
   transition: background 0.2s;
@@ -104,7 +106,7 @@
   font: 500 11px var(--font-mono);
 }
 .ink-pills button:hover {
-  background: #1b2244;
+  background: var(--muted);
 }
 .ink-pills button[aria-pressed='true'] {
   background: var(--ink-lime);
@@ -140,7 +142,7 @@
   gap: 12px;
   min-height: 52px;
   padding: 0 24px;
-  border: 1.5px dashed var(--ink-lime);
+  border: 1.5px dashed var(--ink-cobalt);
   border-radius: 999px;
   font-weight: 600;
   font-size: 15px;
@@ -164,7 +166,7 @@
   width: 11px;
   height: 11px;
   border: 2px solid var(--ink-cobalt);
-  background: var(--ink);
+  background: var(--ink-bg);
 }
 .ink-selection-box i:nth-child(1) {
   left: -6px;
