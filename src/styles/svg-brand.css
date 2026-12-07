@@ -39,7 +39,7 @@
   height: 34px;
 }
 .svgai-page .svgai-desktop-nav {
-  margin-left: 45px;
+  margin-inline: auto;
 }
 .svgai-page .svgai-desktop-nav a {
   font-size: 12px;
