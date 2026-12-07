@@ -511,10 +511,10 @@
   padding-top: 55px;
 }
 .svgai-page .svg-vector-detail {
-  background: var(--card);
+  background: var(--background);
 }
 .svg-curve-study {
-  background: var(--svg-paper);
+  background: var(--background);
   border-bottom: 1px solid var(--border);
 }
 .svg-curve-caption {

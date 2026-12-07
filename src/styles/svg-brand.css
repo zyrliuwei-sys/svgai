@@ -23,7 +23,7 @@
   width: min(1240px, calc(100% - 80px));
 }
 .svgai-page .svgai-header {
-  background: color-mix(in oklch, var(--background) 94%, transparent);
+  background: var(--background);
 }
 .svgai-page .svgai-header-inner {
   height: 76px;
@@ -199,7 +199,7 @@
   line-height: 1.85;
 }
 .svgai-page .svgai-footer {
-  background: var(--svg-paper);
+  background: var(--background);
 }
 .svgai-page .svgai-footer-links h3 {
   font-size: 13px;
@@ -298,7 +298,7 @@
   border: 1px solid var(--border);
   border-radius: 7px;
   overflow: clip;
-  background: var(--card);
+  background: var(--background);
 }
 .svg-vector-comparison {
   display: grid;

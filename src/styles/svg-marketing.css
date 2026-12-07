@@ -256,7 +256,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 0;
-  background: var(--svg-paper);
+  background: var(--background);
 }
 .svgai-benefit-copy {
   padding: 35px 0 28px 31px;
