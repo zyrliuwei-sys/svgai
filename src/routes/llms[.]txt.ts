@@ -1,12 +1,34 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { envConfigs } from '@/config';
+import { brandName } from '@/config/brand';
 import { m } from '@/paraglide/messages.js';
 import { baseLocale } from '@/paraglide/runtime.js';
 import { getLocalPosts, mergePosts } from '@/content/posts';
 
 const STATIC_PAGES: { path: string; title: string; description: string }[] = [
   { path: '', title: 'Home', description: 'Landing page' },
+  {
+    path: '/text-to-svg',
+    title: m['svgai.marketing.nav_text']({}, { locale: baseLocale }),
+    description: m['svgai.inner.text.description'](
+      { brand: brandName },
+      { locale: baseLocale }
+    ),
+  },
+  {
+    path: '/image-to-svg',
+    title: m['svgai.marketing.nav_image']({}, { locale: baseLocale }),
+    description: m['svgai.inner.image.description']({}, { locale: baseLocale }),
+  },
+  {
+    path: '/ai-vector-generator',
+    title: m['svgai.marketing.nav_vector']({}, { locale: baseLocale }),
+    description: m['svgai.inner.vector.description'](
+      {},
+      { locale: baseLocale }
+    ),
+  },
   { path: '/pricing', title: 'Pricing', description: 'Pricing plans' },
   {
     path: '/guides',

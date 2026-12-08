@@ -9,6 +9,8 @@ export function productPageHead({
   application = false,
   image = SITE_IMAGE,
   article,
+  faq,
+  imageIsCard = false,
 }: {
   path: string;
   title: string;
@@ -17,6 +19,9 @@ export function productPageHead({
   application?: boolean;
   image?: string;
   article?: { publishedAt: string; author?: string };
+  faq?: { question: string; answer: string }[];
+  /** The image is a 1200x630 social card, like SITE_IMAGE. */
+  imageIsCard?: boolean;
 }) {
   const appName = envConfigs.app_name;
   const pageTitle = title.includes(appName) ? title : `${title} | ${appName}`;
@@ -57,6 +62,16 @@ export function productPageHead({
         { '@type': 'ListItem', position: 2, name: breadcrumb, item: url },
       ],
     });
+  if (faq?.length)
+    data.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    });
   if (article)
     data.push({
       '@type': 'BlogPosting',
@@ -80,7 +95,7 @@ export function productPageHead({
       { property: 'og:url', content: url },
       { property: 'og:image', content: image },
       { property: 'og:image:alt', content: pageTitle },
-      ...(image === SITE_IMAGE
+      ...(image === SITE_IMAGE || imageIsCard
         ? [
             { property: 'og:image:width', content: '1200' },
             { property: 'og:image:height', content: '630' },

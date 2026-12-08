@@ -9,7 +9,7 @@ import { Hero } from '@/blocks/hero';
 import { SvgShowcase } from '@/blocks/svg-showcase';
 import { SvgClosing } from '@/blocks/svg-story';
 
-function Breadcrumb({ label }: { label: string }) {
+export function Breadcrumb({ label }: { label: string }) {
   return (
     <nav
       className="svgai-container svg-breadcrumb"
@@ -88,7 +88,10 @@ export function ExamplesPage() {
         <Breadcrumb label={m['svgai.marketing.nav_examples']()} />
         <SvgShowcase standalone />
         <p className="svgai-container svg-example-note">
-          {m['svgai.inner.examples.note']()}
+          {m['svgai.inner.examples.note']()}{' '}
+          <Link href="/ai-vector-generator">
+            {m['svgai.inner.vector.examples_link']()}
+          </Link>
         </p>
         <SvgClosing />
       </main>

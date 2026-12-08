@@ -14,9 +14,20 @@ export function Hero({
   page = 'home',
 }: {
   mode?: SvgMode;
-  page?: 'home' | 'text' | 'image';
+  page?: 'home' | 'text' | 'image' | 'vector';
 }) {
-  const samples = getSvgSamples();
+  const allSamples = getSvgSamples();
+  // The vector page opens on flat icon, badge and logo samples, which read as vector art.
+  const vectorFirst = ['coffee', 'badge', 'origami'];
+  const samples =
+    page === 'vector'
+      ? [
+          ...vectorFirst.flatMap((id) =>
+            allSamples.filter((sample) => sample.id === id)
+          ),
+          ...allSamples.filter((sample) => !vectorFirst.includes(sample.id)),
+        ]
+      : allSamples;
   const copy: SvgGeneratorCopy = {
     trial_used: m['svgai.trial.used'](),
     trial_failed: m['svgai.trial.failed'](),
@@ -118,21 +129,32 @@ export function Hero({
     close_preview: m['svgai.generator.close_preview'](),
     expanded_description: m['svgai.generator.expanded_description'](),
   };
-  const titleStart =
-    page === 'home'
-      ? m['svgai.hero.title_start']()
-      : page === 'text'
-        ? m['svgai.inner.text.heading']()
-        : m['svgai.inner.image.heading']();
-  const [emphasisStart, emphasisEnd] = splitLastWord(
-    page === 'home'
-      ? m['svgai.hero.title_end']()
-      : page === 'text'
-        ? m['svgai.inner.text.emphasis']()
-        : m['svgai.inner.image.emphasis']()
-  );
+  const heading = {
+    home: {
+      start: m['svgai.hero.title_start'](),
+      end: m['svgai.hero.title_end'](),
+      subtitle: m['svgai.hero.subtitle'](),
+    },
+    text: {
+      start: m['svgai.inner.text.heading'](),
+      end: m['svgai.inner.text.emphasis'](),
+      subtitle: m['svgai.inner.text.subtitle'](),
+    },
+    image: {
+      start: m['svgai.inner.image.heading'](),
+      end: m['svgai.inner.image.emphasis'](),
+      subtitle: m['svgai.inner.image.subtitle'](),
+    },
+    vector: {
+      start: m['svgai.inner.vector.heading'](),
+      end: m['svgai.inner.vector.emphasis'](),
+      subtitle: m['svgai.inner.vector.subtitle'](),
+    },
+  }[page];
+  const titleStart = heading.start;
+  const [emphasisStart, emphasisEnd] = splitLastWord(heading.end);
   const sticker = (id: string, outline = false) => {
-    const sample = samples.find((item) => item.id === id);
+    const sample = allSamples.find((item) => item.id === id);
     if (!sample) return undefined;
     return svgToDataUrl(outline ? outlineSvg(sample.svg) : sample.svg);
   };
@@ -184,11 +206,7 @@ export function Hero({
             </span>
           </h1>
           <p>
-            {page === 'home'
-              ? m['svgai.hero.subtitle']()
-              : page === 'text'
-                ? m['svgai.inner.text.subtitle']()
-                : m['svgai.inner.image.subtitle']()}
+            {heading.subtitle}
             <span className="vm-hero-caret" aria-hidden="true" />
           </p>
         </div>
