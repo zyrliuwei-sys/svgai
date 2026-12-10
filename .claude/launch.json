@@ -4,8 +4,26 @@
     {
       "name": "dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dev"],
+      "runtimeArgs": [
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "dev-3100",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "exec",
+        "vite",
+        "dev",
+        "--port",
+        "3100"
+      ],
+      "port": 3100,
+      "env": {
+        "VITE_APP_URL": "http://localhost:3100",
+        "BETTER_AUTH_URL": "http://localhost:3100"
+      }
     }
   ]
 }

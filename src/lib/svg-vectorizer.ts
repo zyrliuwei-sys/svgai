@@ -15,7 +15,21 @@ const VECTOR_TAGS = new Set([
   'line',
   'polygon',
   'polyline',
+  // Structure used by model-drawn SVGs (Unlimited-SVG). References stay
+  // local: only url(#id) is accepted, never href or external URLs.
+  'defs',
+  'clipPath',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+  'text',
+  'tspan',
 ]);
+const TEXT_TAGS = new Set(['text', 'tspan']);
+const LOCAL_ID = /^[A-Za-z_][\w.-]{0,63}$/;
+const LOCAL_REF = /^url\(\s*#([A-Za-z_][\w.-]{0,63})\s*\)$/;
+/** XML's predefined entities plus valid numeric references, in text only. */
+const TEXT_ENTITY = /&(?:amp|lt|gt|quot|apos|#\d{1,7}|#x[0-9a-fA-F]{1,6});/g;
 const SHAPE_TAGS = new Set([
   'path',
   'rect',
@@ -44,7 +58,17 @@ const NUMERIC_ATTRIBUTES = new Set([
   'opacity',
   'fill-opacity',
   'stroke-opacity',
+  'fx',
+  'fy',
+  'fr',
+  'offset',
+  'stop-opacity',
+  'stroke-dashoffset',
+  'letter-spacing',
+  'font-size',
 ]);
+/** Coordinates that text elements may give as lists (one per glyph). */
+const TEXT_LIST_ATTRIBUTES = new Set(['x', 'y', 'dx', 'dy']);
 
 function invalidSvg(): never {
   throw new Error('The SVG contains unsupported or unsafe content.');
@@ -125,8 +149,31 @@ function normalizePaint(value: string): string | null {
   return named[paint] ?? null;
 }
 
-function sanitizeAttribute(name: string, value: string): string | null {
+function sanitizeAttribute(
+  name: string,
+  value: string,
+  tag = ''
+): string | null {
   if (/[<&>"'`]/.test(value)) invalidSvg();
+  if (name === 'id') return LOCAL_ID.test(value) ? value : null;
+  if (name === 'clip-path')
+    return LOCAL_REF.test(value.trim()) ? value.trim() : null;
+  if ((name === 'fill' || name === 'stroke') && LOCAL_REF.test(value.trim()))
+    return value.trim();
+  if (name === 'stop-color') return normalizePaint(value);
+  if (name === 'gradientTransform')
+    return sanitizeAttribute('transform', value);
+  if (TEXT_TAGS.has(tag) && TEXT_LIST_ATTRIBUTES.has(name)) {
+    if (!NUMBER_LIST.test(value) || !boundedNumbers(value)) invalidSvg();
+    return value.trim();
+  }
+  if (name === 'stroke-dasharray') {
+    if (value.trim() === 'none') return 'none';
+    if (!NUMBER_LIST.test(value) || !boundedNumbers(value)) invalidSvg();
+    return value.trim();
+  }
+  if (name === 'font-family')
+    return /^[A-Za-z0-9 ,_-]{1,120}$/.test(value) ? value : null;
   if (name === 'xmlns') {
     if (value !== 'http://www.w3.org/2000/svg') invalidSvg();
     return value;
@@ -153,8 +200,10 @@ function sanitizeAttribute(name: string, value: string): string | null {
     return number;
   }
   if (NUMERIC_ATTRIBUTES.has(name)) {
-    if (!NUMBER.test(value) || !boundedNumbers(value)) invalidSvg();
-    return value;
+    // Gradients and text commonly use percentages and px units.
+    const number = value.trim().replace(/(?:%|px)$/, '');
+    if (!NUMBER.test(number) || !boundedNumbers(number)) invalidSvg();
+    return value.trim();
   }
   if (name === 'd') {
     if (
@@ -182,6 +231,37 @@ function sanitizeAttribute(name: string, value: string): string | null {
     'stroke-linecap': ['butt', 'round', 'square'],
     'stroke-linejoin': ['miter', 'round', 'bevel'],
     'vector-effect': ['non-scaling-stroke', 'none'],
+    gradientUnits: ['userSpaceOnUse', 'objectBoundingBox'],
+    clipPathUnits: ['userSpaceOnUse', 'objectBoundingBox'],
+    spreadMethod: ['pad', 'reflect', 'repeat'],
+    'text-anchor': ['start', 'middle', 'end'],
+    'dominant-baseline': [
+      'auto',
+      'middle',
+      'central',
+      'hanging',
+      'alphabetic',
+      'ideographic',
+      'mathematical',
+      'text-before-edge',
+      'text-after-edge',
+    ],
+    'font-weight': [
+      'normal',
+      'bold',
+      'bolder',
+      'lighter',
+      '100',
+      '200',
+      '300',
+      '400',
+      '500',
+      '600',
+      '700',
+      '800',
+      '900',
+    ],
+    'font-style': ['normal', 'italic', 'oblique'],
     preserveAspectRatio: [
       'none',
       'xMidYMid meet',
@@ -212,7 +292,8 @@ export function sanitizeSVG(input: string): string {
     // Providers may serialize formatting whitespace as XML character references.
     // Decode only XML whitespace; every other entity still fails closed below.
     .replace(/&#(?:0*(?:9|10|13)|x0*[9ad]);/gi, ' ');
-  if (/<!|<\?|&/.test(source)) invalidSvg();
+  if (/<!|<\?/.test(source) || /&/.test(source.replace(TEXT_ENTITY, '')))
+    invalidSvg();
   if (typeof DOMParser !== 'undefined') {
     const document = new DOMParser().parseFromString(source, 'image/svg+xml');
     if (
@@ -228,7 +309,10 @@ export function sanitizeSVG(input: string): string {
   let roots = 0;
   const tokens = source.matchAll(/<[^>]*>/g);
   for (const match of tokens) {
-    if (source.slice(offset, match.index).trim()) invalidSvg();
+    const between = source.slice(offset, match.index);
+    if (TEXT_TAGS.has(stack[stack.length - 1] ?? '')) {
+      result += safeTextContent(between);
+    } else if (between.trim()) invalidSvg();
     offset = match.index! + match[0].length;
     const token = match[0];
     const close = token.match(/^<\/([A-Za-z][A-Za-z0-9]*)\s*>$/);
@@ -255,7 +339,7 @@ export function sanitizeSVG(input: string): string {
       const name = attribute[1];
       if (seen.has(name)) invalidSvg();
       seen.add(name);
-      const value = sanitizeAttribute(name, attribute[2] ?? attribute[3]);
+      const value = sanitizeAttribute(name, attribute[2] ?? attribute[3], tag);
       if (value !== null) attrs.push(`${name}="${value}"`);
     }
     if (attributeSource.slice(attrOffset).trim()) invalidSvg();
@@ -267,6 +351,23 @@ export function sanitizeSVG(input: string): string {
   if (source.slice(offset).trim() || stack.length || roots !== 1 || !elements)
     invalidSvg();
   return result;
+}
+
+/** Character data inside <text>/<tspan>: only escaped text, no markup. */
+function safeTextContent(value: string): string {
+  if (/[<>]/.test(value)) invalidSvg();
+  for (const entity of value.matchAll(/&#(x?)([0-9a-fA-F]+);/g)) {
+    const code = parseInt(entity[2], entity[1] ? 16 : 10);
+    if (
+      !(code === 9 || code === 10 || code === 13 || code >= 0x20) ||
+      (code >= 0xd800 && code <= 0xdfff) ||
+      code > 0x10ffff
+    )
+      invalidSvg();
+  }
+  // Raw control characters are not valid XML either.
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) invalidSvg();
+  return value.replace(/'/g, '&apos;').replace(/"/g, '&quot;');
 }
 
 export const sanitizeSvg = sanitizeSVG;
@@ -291,7 +392,9 @@ export function getSvgStats(input: string): {
       [...svg.matchAll(/\b(?:fill|stroke)="([^"]+)"/g)]
         .map((m) => m[1])
         .filter(
-          (color) => !['none', 'transparent', 'currentcolor'].includes(color)
+          (color) =>
+            !['none', 'transparent', 'currentcolor'].includes(color) &&
+            !color.startsWith('url(')
         )
     ),
   ];

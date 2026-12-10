@@ -29,6 +29,11 @@ const STATIC_PAGES: { path: string; title: string; description: string }[] = [
       { locale: baseLocale }
     ),
   },
+  {
+    path: '/unlimited-svg',
+    title: m['svgai.marketing.nav_unlimited']({}, { locale: baseLocale }),
+    description: m['svgai.unlimited.description']({}, { locale: baseLocale }),
+  },
   { path: '/pricing', title: 'Pricing', description: 'Pricing plans' },
   {
     path: '/guides',

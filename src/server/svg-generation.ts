@@ -15,6 +15,7 @@ import {
   SVG_IMAGE_CREDITS,
   SVG_MODEL,
   SVG_RESERVED_CREDITS,
+  UNLIMITED_SVG_PROVIDER,
 } from '@/config/generation';
 import {
   attachGeneration,
@@ -51,7 +52,9 @@ export async function ownedSvgTask(
   const task = (await findTask(id)) as Task | undefined;
   return task?.userId === userId &&
     task.scene === 'svg' &&
-    ['seeapi', 'svgai-trace', 'svgai-preview'].includes(task.provider)
+    ['seeapi', 'svgai-trace', 'svgai-preview', UNLIMITED_SVG_PROVIDER].includes(
+      task.provider
+    )
     ? task
     : undefined;
 }
@@ -108,6 +111,8 @@ export async function refreshSvgGeneration(
 ): Promise<SvgGenerationResult> {
   if (task.status === 'success' || task.status === 'failed')
     return taskResult(task);
+  // Unlimited-SVG runs settle in their own streaming request.
+  if (task.provider === UNLIMITED_SVG_PROVIDER) return taskResult(task);
   if (task.model === imageEditModel) return refreshImageEdit(task, credentials);
   let providerTask;
   if (!task.taskId) {

@@ -37,6 +37,10 @@ export function Footer() {
               {m['svgai.marketing.nav_vector']()}
               <ArrowUpRight size={12} />
             </Link>
+            <Link href="/unlimited-svg">
+              {m['svgai.marketing.nav_unlimited']()}
+              <ArrowUpRight size={12} />
+            </Link>
             <Link href="/examples">
               {m['svgai.marketing.nav_examples']()}
               <ArrowUpRight size={12} />

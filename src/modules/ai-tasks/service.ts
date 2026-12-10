@@ -197,6 +197,8 @@ export async function reserveGeneration(params: {
   options: string;
   credits: number;
   paidOrderId?: string;
+  /** Recorded on the task row; SeeAPI unless another generator owns it. */
+  provider?: string;
 }) {
   const existing = await findTask(params.id);
   if (existing) {
@@ -236,7 +238,7 @@ export async function reserveGeneration(params: {
           id: params.id,
           userId: params.userId,
           mediaType: 'image',
-          provider: 'seeapi',
+          provider: params.provider ?? 'seeapi',
           model: params.model,
           prompt: params.prompt,
           options: params.options,

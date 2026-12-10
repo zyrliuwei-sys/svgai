@@ -5,6 +5,7 @@ import { atomic } from '@/core/db/atomic';
 import { envConfigs } from '@/config';
 import { config } from '@/config/db/schema';
 import { normalizeSeeApiConfigs } from '@/config/seeapi';
+import { normalizeUnlimitedSvgConfigs } from '@/config/unlimited-svg';
 import { decryptSecret, encryptSecret, isEncryptedSecret } from '@/lib/crypto';
 
 import { getSettings } from './settings';
@@ -142,6 +143,7 @@ export function isMaskedConfigValue(value: string): boolean {
 /** Endpoint settings → the saved secrets that get sent to that endpoint. */
 const ENDPOINT_SECRETS: Record<string, string[]> = {
   seeapi_base_url: ['seeapi_api_key'],
+  unlimited_svg_base_url: ['unlimited_svg_api_key'],
   openai_base_url: ['openai_api_key'],
   anthropic_base_url: ['anthropic_api_key'],
   r2_endpoint: ['r2_secret_key'],
@@ -186,7 +188,7 @@ export function assertEndpointSecretsResupplied(
  * encrypted at rest — see SECRET_SETTING_NAMES / SECRET_KEY_PATTERN.
  */
 export async function saveConfigs(configs: ConfigMap) {
-  configs = normalizeSeeApiConfigs(configs);
+  configs = normalizeUnlimitedSvgConfigs(normalizeSeeApiConfigs(configs));
   assertEndpointSecretsResupplied(configs, await getAllConfigs());
   const entries = await Promise.all(
     Object.entries(configs)

@@ -100,3 +100,43 @@ export async function apiGetAll<T>(base: string): Promise<T[]> {
     if (res.items.length < pageSize || items.length >= res.total) return items;
   }
 }
+
+/**
+ * POST that answers with newline-delimited JSON events (long model runs).
+ * An error before the stream starts arrives as the usual envelope and
+ * throws ApiError, so callers handle 401/402 exactly like apiPost.
+ */
+export async function apiPostStream<E>(
+  url: string,
+  body: unknown,
+  onEvent: (event: E) => void,
+  signal?: AbortSignal
+): Promise<void> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!res.headers.get('content-type')?.includes('ndjson') || !res.body) {
+    const json = await res
+      .json()
+      .catch(() => ({ code: -1, message: res.statusText || 'Request failed' }));
+    throw new ApiError(
+      json.code ?? -1,
+      json.message || 'Request failed',
+      json.data,
+      res.status
+    );
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) buffer += value;
+    const lines = buffer.split('\n');
+    buffer = done ? '' : (lines.pop() ?? '');
+    for (const line of lines) if (line.trim()) onEvent(JSON.parse(line) as E);
+    if (done) return;
+  }
+}

@@ -8,6 +8,7 @@ export const PRODUCT_PATHS = [
   '/text-to-svg',
   '/image-to-svg',
   '/ai-vector-generator',
+  '/unlimited-svg',
   '/examples',
   '/how-it-works',
 ] as const;

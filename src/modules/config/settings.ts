@@ -17,6 +17,10 @@ import {
   THEMES,
 } from '@/config/appearance';
 import { seeApiSettingGroup, seeApiSettings } from '@/config/seeapi';
+import {
+  unlimitedSvgSettingGroup,
+  unlimitedSvgSettings,
+} from '@/config/unlimited-svg';
 import { USER_FEATURES } from '@/config/user-features';
 
 export interface Setting {
@@ -190,6 +194,7 @@ export function getSettingGroups(): SettingGroup[] {
 
     // AI
     seeApiSettingGroup,
+    unlimitedSvgSettingGroup,
     {
       name: 'openai',
       title: 'OpenAI',
@@ -977,6 +982,7 @@ export function getSettings(): Setting[] {
 
     // ─── AI / SeeAPI ─────────────────────────────────────────────────
     ...seeApiSettings,
+    ...unlimitedSvgSettings,
 
     // ─── AI / OpenAI ─────────────────────────────────────────────────
     {

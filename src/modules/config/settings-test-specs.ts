@@ -6,6 +6,7 @@
  */
 
 import { seeApiTestSpec } from '@/config/seeapi';
+import { unlimitedSvgTestSpec } from '@/config/unlimited-svg';
 
 export interface TestField {
   name: string;
@@ -29,6 +30,7 @@ export interface TestResult {
 
 export const testSpecs: Record<string, TestSpec> = {
   seeapi: seeApiTestSpec,
+  unlimited_svg: unlimitedSvgTestSpec,
   resend: {
     group: 'resend',
     fields: [

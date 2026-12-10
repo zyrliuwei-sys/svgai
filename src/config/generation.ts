@@ -6,6 +6,12 @@ export const SVG_RESERVED_CREDITS =
   SVG_PROVIDER_PRECHARGE * SVG_CREDIT_MULTIPLIER;
 export const SVG_IMAGE_CREDITS = 160;
 export const SVG_FREE_PREVIEW_WAIT_MS = 120_000;
+/** Unlimited-SVG runs on the admin's own GPU endpoint: a flat price per image. */
+export const UNLIMITED_SVG_CREDITS = 160;
+export const UNLIMITED_SVG_PROVIDER = 'unlimited-svg';
+export const UNLIMITED_SVG_TASK_MODEL = 'baidu/Unlimited-SVG';
+/** A run that never settled (crash, deploy) is refunded after this long. */
+export const UNLIMITED_SVG_STALE_MS = 20 * 60_000;
 
 /** Provider precision is 0.001 credits. Work in thousandths to avoid float overcharges. */
 export function generationCredits(providerCredits: number): number {

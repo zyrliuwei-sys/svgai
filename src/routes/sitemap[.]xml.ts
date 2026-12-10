@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   '/text-to-svg',
   '/image-to-svg',
   '/ai-vector-generator',
+  '/unlimited-svg',
   '/examples',
   '/how-it-works',
   '/pricing',
