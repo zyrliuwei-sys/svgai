@@ -24,6 +24,7 @@ export function Header() {
   const links = [
     { href: '/text-to-svg', label: m['svgai.marketing.nav_text']() },
     { href: '/image-to-svg', label: m['svgai.marketing.nav_image']() },
+    { href: '/unlimited-svg', label: m['svgai.marketing.nav_unlimited']() },
     { href: '/examples', label: m['svgai.marketing.nav_examples']() },
     { href: '/how-it-works', label: m['svgai.marketing.nav_how']() },
     { href: '/pricing', label: m['landing.nav.pricing']() },
