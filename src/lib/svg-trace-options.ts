@@ -199,7 +199,8 @@ export async function traceRaster(image: TracePixels, colors: number) {
       smoothed[i + 2] = b;
       smoothed[i + 3] = 255;
     }
-    pixels = { ...image, data: smoothed };
+    // A browser's ImageData keeps its size on the prototype, so no spread.
+    pixels = { width: image.width, height: image.height, data: smoothed };
   }
   const svg: string = tracer.imagedataToSVG(pixels, {
     pal: palette,

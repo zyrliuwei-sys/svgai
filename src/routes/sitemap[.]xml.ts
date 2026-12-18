@@ -10,6 +10,7 @@ const STATIC_PATHS = [
   '/image-to-svg',
   '/ai-vector-generator',
   '/unlimited-svg',
+  '/make-a-vector-animation',
   '/examples',
   '/how-it-works',
   '/pricing',

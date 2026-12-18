@@ -34,6 +34,11 @@ const STATIC_PAGES: { path: string; title: string; description: string }[] = [
     title: m['svgai.marketing.nav_unlimited']({}, { locale: baseLocale }),
     description: m['svgai.unlimited.description']({}, { locale: baseLocale }),
   },
+  {
+    path: '/make-a-vector-animation',
+    title: m['svgai.marketing.nav_animate']({}, { locale: baseLocale }),
+    description: m['svgai.animate.description']({}, { locale: baseLocale }),
+  },
   { path: '/pricing', title: 'Pricing', description: 'Pricing plans' },
   {
     path: '/guides',
